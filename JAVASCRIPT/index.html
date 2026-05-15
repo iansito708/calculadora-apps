@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Calculadora</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f0f1a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.app {
+  width: 320px;
+  height: 650px;
+  background: #1e1e2f;
+  border-radius: 30px;
+  padding: 20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.5);
+  color: white;
+  overflow-y: auto;
+}
+
+.pantalla {
+  display: none;
+}
+
+.activa {
+  display: block;
+}
+
+h2 {
+  text-align: center;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+}
+
+textarea {
+  height: 80px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin: 5px 0;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.descuento { background: #ff4d4d; color: white; }
+.recargo { background: #4da6ff; color: white; }
+.iva { background: #33cc66; color: white; }
+.cuotas { background: #ffcc00; color: black; }
+.volver { background: #888; }
+
+#resultado, #resultadoCuotas {
+  margin-top: 15px;
+  font-size: 18px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- MENU -->
+  <div id="menu" class="pantalla activa">
+    <h2>Calculadora</h2>
+
+    <input type="number" id="numero" placeholder="Número">
+    <input type="number" id="porcentaje" placeholder="%">
+
+    <button class="descuento" onclick="descuento()">Descuento</button>
+    <button class="recargo" onclick="recargo()">Recargo</button>
+    <button class="iva" onclick="iva()">IVA</button>
+    <button class="cuotas" onclick="irCuotas()">Cuotas e IVA</button>
+
+    <p id="resultado"></p>
+  </div>
+
+  <!-- CUOTAS -->
+  <div id="cuotasPantalla" class="pantalla">
+    <h2>Cuotas e IVA</h2>
+
+    <input type="number" id="precio" placeholder="Precio">
+    <input type="number" id="iva2" placeholder="IVA %">
+    <input type="number" id="cuotasNum" placeholder="Cuotas">
+
+    <button onclick="calcularCuotas()">Calcular</button>
+
+    <h3>Resolver problema</h3>
+
+    <textarea id="problema" placeholder="Ej: precio 60000 con 21% en 12 cuotas"></textarea>
+
+    <button onclick="resolverProblema()">Resolver problema</button>
+
+    <p id="resultadoCuotas"></p>
+
+    <button class="volver" onclick="volver()">⬅ Volver</button>
+  </div>
+
+</div>
+
+<script>
+function cambiarPantalla(id) {
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+  document.getElementById(id).classList.add("activa");
+}
+
+function irCuotas() {
+  cambiarPantalla("cuotasPantalla");
+}
+
+function volver() {
+  cambiarPantalla("menu");
+}
+
+function obtenerValores() {
+  let num = parseFloat(numero.value);
+  let porc = parseFloat(porcentaje.value);
+
+  if (isNaN(num) || isNaN(porc)) {
+    resultado.innerText = "⚠️ Datos inválidos";
+    return null;
+  }
+  return { num, porc };
+}
+
+function descuento() {
+  let d = obtenerValores();
+  if (!d) return;
+  resultado.innerText = "Resultado: " + (d.num - d.num * d.porc / 100);
+}
+
+function recargo() {
+  let d = obtenerValores();
+  if (!d) return;
+  resultado.innerText = "Resultado: " + (d.num + d.num * d.porc / 100);
+}
+
+function iva() {
+  let d = obtenerValores();
+  if (!d) return;
+  resultado.innerText = "Resultado: " + (d.num + d.num * d.porc / 100);
+}
+
+function calcularCuotas() {
+  let precio = parseFloat(precio.value);
+  let iva = parseFloat(iva2.value);
+  let cuotas = parseInt(cuotasNum.value);
+
+  if (isNaN(precio) || isNaN(iva) || isNaN(cuotas)) {
+    resultadoCuotas.innerText = "⚠️ Completá todo";
+    return;
+  }
+
+  let total = precio + precio * iva / 100;
+  let cuota = total / cuotas;
+
+  resultadoCuotas.innerText = "Cada cuota: " + cuota;
+}
+
+/* IA SIMPLE */
+function resolverProblema() {
+  let texto = problema.value.toLowerCase();
+
+  let numeros = texto.match(/\d+/g);
+
+  if (!numeros || numeros.length < 3) {
+    resultadoCuotas.innerText = "⚠️ No entendí el problema";
+    return;
+  }
+
+  let precio = parseFloat(numeros[0]);
+  let iva = parseFloat(numeros[1]);
+  let cuotas = parseInt(numeros[2]);
+
+  let total = precio + (precio * iva / 100);
+  let cuota = total / cuotas;
+
+  resultadoCuotas.innerText = "Resultado: Cada cuota es " + cuota;
+}
+</script>
+
+</body>
+</html>
